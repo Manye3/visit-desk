@@ -23,6 +23,12 @@ services:
       retries: 20
   web:
     build: .
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/api/desk', timeout=4).read()"]
+      interval: 4s
+      timeout: 6s
+      retries: 12
+      start_period: 12s
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

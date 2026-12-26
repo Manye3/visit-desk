@@ -7,12 +7,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - run: docker compose up -d --build --wait
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: docker compose up -d --build --wait --wait-timeout 120
       - name: Check API and mock roster
         run: |
-          curl --fail --retry 6 --retry-connrefused --retry-delay 2 -sS http://127.0.0.1:8080/api/desk |
-            python -c 'import json,sys; d=json.load(sys.stdin); assert d["graph"] and len(d["visits"]) == 10 and len(d["techs"]) == 3 and len(d["queue"]) == 4'
+          curl -fsS --retry 3 --retry-all-errors --max-time 10 http://127.0.0.1:8080/api/desk -o /tmp/roster.json
+          python -c 'import json; d=json.load(open("/tmp/roster.json")); assert d["graph"] and len(d["visits"]) == 10 and len(d["techs"]) == 3 and len(d["queue"]) == 4'
       - run: docker compose exec -T -e TEST_STACK=1 web python -m pytest -q -p no:cacheprovider
       - name: Inspect the reservation schema and technician schedule
         run: |
@@ -22,5 +24,7 @@ jobs:
         run: |
           docker compose cp docs/review.js mongo:/tmp/review.js
           docker compose exec -T mongo mongosh repair_desk --quiet --file /tmp/review.js
+      - if: failure()
+        run: docker compose logs --tail=60 web
       - if: always()
         run: docker compose down -v

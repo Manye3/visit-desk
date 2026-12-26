@@ -1,0 +1,10 @@
+{"input":"The AC is leaking, opposite Green School, 9 to 11 am","output":{"intent":"details","problem":"The AC is leaking","landmark":"opposite Green School","slot":"09","ambiguous_time":false,"urgent":false,"opt_out":false,"language":"en"}}
+{"input":"फ्रिज ठंडा नहीं हो रहा है, मंदिर के पास, सुबह 9 से 11 बजे।","output":{"intent":"details","problem":"फ्रिज ठंडा नहीं हो रहा है","landmark":"मंदिर के पास","slot":"09","ambiguous_time":false,"urgent":false,"opt_out":false,"language":"hi"}}
+{"input":"Microwave not heating, near Block C, 2 to 4 pm","output":{"intent":"details","problem":"Microwave not heating","landmark":"near Block C","slot":"14","ambiguous_time":false,"urgent":false,"opt_out":false,"language":"en"}}
+{"input":"समय बदलना है, शाम 4 से 6 बजे।","output":{"intent":"reschedule","problem":null,"landmark":null,"slot":"16","ambiguous_time":false,"urgent":false,"opt_out":false,"language":"hi"}}
+{"input":"I won't be home tomorrow","output":{"intent":"unavailable","problem":null,"landmark":null,"slot":null,"ambiguous_time":false,"urgent":false,"opt_out":false,"language":"en"}}
+{"input":"शायद दोपहर के बाद आना।","output":{"intent":"details","problem":null,"landmark":null,"slot":null,"ambiguous_time":true,"urgent":false,"opt_out":false,"language":"hi"}}
+{"input":"My fridge has a burning smell","output":{"intent":"details","problem":"My fridge has a burning smell","landmark":null,"slot":null,"ambiguous_time":false,"urgent":true,"opt_out":false,"language":"en"}}
+{"input":"अब मुझे कॉल मत करना।","output":{"intent":"unclear","problem":null,"landmark":null,"slot":null,"ambiguous_time":false,"urgent":false,"opt_out":true,"language":"hi"}}
+{"input":"How much does an inspection cost?","output":{"intent":"question","problem":null,"landmark":null,"slot":null,"ambiguous_time":false,"urgent":false,"opt_out":false,"language":"en"}}
+{"input":"बुकिंग रद्द कर दो","output":{"intent":"cancel","problem":null,"landmark":null,"slot":null,"ambiguous_time":false,"urgent":false,"opt_out":false,"language":"hi"}}

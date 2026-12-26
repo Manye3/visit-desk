@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: repair
+      POSTGRES_USER: desk
+      POSTGRES_PASSWORD: local_demo_only
+    volumes:
+      - bookings:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U desk -d repair"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  mongo:
+    image: mongo:7
+    volumes:
+      - history:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    environment:
+      DESK_MODE: ${DESK_MODE:-graph}
+      DATABASE_URL: postgresql+psycopg://desk:local_demo_only@postgres:5432/repair
+      MONGODB_URI: mongodb://mongo:27017
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-repair-visit-desk}
+volumes:
+  bookings:
+  history:

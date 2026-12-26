@@ -1,0 +1,7 @@
+-r requirements-offline.txt
+langgraph>=1.0,<2
+langchain>=1.1,<2
+langchain-google-genai>=4.0,<5
+langsmith>=0.4,<1
+psycopg[binary]>=3.2,<4
+pymongo>=4.10,<5

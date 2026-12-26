@@ -1,0 +1,26 @@
+name: Visit Desk checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait
+      - name: Check API and mock roster
+        run: |
+          curl --fail --retry 6 --retry-connrefused --retry-delay 2 -sS http://127.0.0.1:8080/api/desk |
+            python -c 'import json,sys; d=json.load(sys.stdin); assert d["graph"] and len(d["visits"]) == 10 and len(d["techs"]) == 3 and len(d["queue"]) == 4'
+      - run: docker compose exec -T -e TEST_STACK=1 web python -m pytest -q -p no:cacheprovider
+      - name: Inspect the reservation schema and technician schedule
+        run: |
+          docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U desk -d repair -c '\dt' -c '\d reservations'
+          docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U desk -d repair < docs/schedule.sql
+      - name: Inspect the transcript and handoff events
+        run: |
+          docker compose cp docs/review.js mongo:/tmp/review.js
+          docker compose exec -T mongo mongosh repair_desk --quiet --file /tmp/review.js
+      - if: always()
+        run: docker compose down -v

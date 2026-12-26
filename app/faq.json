@@ -1,0 +1,80 @@
+[
+  {
+    "id": "P01",
+    "topic": "inspection",
+    "en": "The inspection fee is ₹299. Parts and repair work are separate.",
+    "hi": "जाँच का शुल्क ₹299 है। पुर्ज़ों और मरम्मत का खर्च अलग है।",
+    "terms": [
+      "inspection fee",
+      "inspection charge",
+      "cost of inspection",
+      "visit fee",
+      "visit charge",
+      "visiting charge",
+      "जाँच का शुल्क",
+      "जांच का शुल्क",
+      "विजिट चार्ज",
+      "inspection ka charge"
+    ]
+  },
+  {
+    "id": "P02",
+    "topic": "cancellation",
+    "en": "Cancelling before dispatch is free.",
+    "hi": "तकनीशियन के निकलने से पहले बुकिंग रद्द करना मुफ़्त है।",
+    "terms": [
+      "cancellation fee",
+      "cancellation charge",
+      "cancel karne",
+      "रद्द करने का शुल्क",
+      "cancel for free"
+    ]
+  },
+  {
+    "id": "F01",
+    "topic": "hours",
+    "en": "Visit windows are 9–11 am, 11 am–1 pm, 2–4 pm and 4–6 pm IST.",
+    "hi": "समय सुबह 9–11, 11–1, दोपहर 2–4 और शाम 4–6 बजे हैं।",
+    "terms": [
+      "working hours",
+      "visit windows",
+      "what time slots",
+      "what slots",
+      "timings",
+      "समय क्या",
+      "कौन से स्लॉट",
+      "time options"
+    ]
+  },
+  {
+    "id": "F02",
+    "topic": "payment",
+    "en": "We accept cash and UPI after the visit.",
+    "hi": "विज़िट के बाद नकद और UPI से भुगतान कर सकते हैं।",
+    "terms": [
+      "how can i pay",
+      "how do i pay",
+      "payment methods",
+      "accept upi",
+      "accept cash",
+      "कैसे भुगतान",
+      "भुगतान कैसे",
+      "पेमेंट कैसे",
+      "upi chalega"
+    ]
+  },
+  {
+    "id": "F03",
+    "topic": "presence",
+    "en": "An adult must be present during the visit.",
+    "hi": "विज़िट के दौरान किसी वयस्क का घर पर होना ज़रूरी है।",
+    "terms": [
+      "who must be home",
+      "adult present",
+      "adult at home",
+      "who needs to be home",
+      "घर पर कौन",
+      "वयस्क"
+    ]
+  }
+]

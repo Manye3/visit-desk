@@ -52,12 +52,12 @@ def exercise(desk):
     invoke(desk, run, "V01", 0, "1")
     success_id, success = invoke(desk, run, "V01", 1, SAMPLE["V01"][1][1])
     if success["status"] != "confirmed" or success["details"].get("slot") != "09":
-        raise RuntimeError("Live Hindi confirmation did not pass. Inspect the private trace.")
+        raise RuntimeError(f"Hindi confirmation failed ({success['status']}, {success['reason']}).")
     print("Hindi detail turn confirmed at 09 IST", success_id)
     invoke(desk, run, "V02", 0, "1")
     _, quote = invoke(desk, run, "V02", 1, "What is the inspection fee?")
     if quote.get("source") != "P01" or "299" not in quote["reply"]:
-        raise RuntimeError("Inspection fee was not grounded in P01")
+        raise RuntimeError(f"FAQ check failed ({quote['status']}, {quote['reason']}).")
     print("English question grounded in source P01")
     invoke(desk, run, "V04", 0, "1")
     original = desk.workflow.model
@@ -82,6 +82,14 @@ def main(share):
     from langchain_core.tracers.langchain import wait_for_all_tracers
     from langsmith import Client
 
+    client = Client()
+    # Check the workspace before consuming model quota. Never print project data.
+    try:
+        next(iter(client.list_projects(limit=1)), None)
+    except Exception as exc:
+        raise SystemExit(f"LangSmith access failed ({type(exc).__name__}). "
+                         "Check the endpoint, workspace and token permissions.") from None
+    print("LangSmith workspace accessible.")
     desk = configured_desk()
     try:
         ok, failed = exercise(desk)
@@ -89,13 +97,15 @@ def main(share):
         wait_for_all_tracers()
         desk.engine.dispose()
         desk.collection.database.client.close()
-    client = Client()
     verified_run(client, ok, False)
     verified_run(client, failed, True)
     print("Verified both completed traces in LangSmith.")
     if share:
         for label, uid in (("Confirmation", ok), ("Injected timeout", failed)):
-            print(label, client.share_run(uid))
+            link = client.share_run(uid)
+            if not client.read_run_shared_link(uid):
+                raise RuntimeError(f"Could not verify the {label} link.")
+            print(label, link)
 
 
 if __name__ == "__main__":

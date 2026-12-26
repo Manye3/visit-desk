@@ -84,7 +84,9 @@ Get-Content docs/review.js -Raw | docker compose exec -T mongo mongosh repair_de
 
 ### LangSmith demonstration
 
-In live mode with tracing enabled, run `docker compose exec -T web python -m scripts.traces`. This creates a dedicated run. The first detail turn must confirm V01 with Gemini. The second detail turn deliberately injects a timeout for V04. The graph should fail and the outer service should retain the reservation for review. The command prints the two thread IDs. Locate the detail turns in LangSmith by thread ID and inspect the full inputs and outputs before sharing. Label the timeout as injected. The script never publishes a trace or prints an API key.
+In live mode with tracing enabled, run `docker compose exec -T web python -m scripts.traces`. It creates a fresh mock day, verifies a Hindi confirmation using Gemini, checks the English inspection fee against P01 and deliberately injects a provider timeout. The failure must reach LangSmith while the booking service keeps the original reservation for human review. Each graph run uses the event UUID for correlation.
+
+The command keeps traces private by default. Add `--share` to make just the confirmation and timeout traces viewable by link. The Connected demo workflow provides the same choice on manual runs of main. It requires the two repository secrets `GOOGLE_API_KEY` and `LANGSMITH_API_KEY`. An explicit `[share-demo]` marker on a main-branch update to the demo workflow or its script also requests these two public links. Use only synthetic inputs. An optional `GEMINI_MODEL` variable selects a different supported model.
 
 ## Boundaries
 

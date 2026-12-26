@@ -1,0 +1,46 @@
+name: Connected demo
+on:
+  workflow_dispatch:
+    inputs:
+      share:
+        type: boolean
+        description: Make the two synthetic traces viewable by link
+        required: true
+        default: false
+  push:
+    branches: [main]
+    paths: ['.github/workflows/live.yml', 'scripts/traces.py']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[share-demo]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Start disposable databases and the graph service
+        run: docker compose up -d --build --wait --wait-timeout 120
+      - name: Verify Hindi details, English FAQ and a simulated outage
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}
+          LANGSMITH_ENDPOINT: ${{ vars.LANGSMITH_ENDPOINT || 'https://api.smith.langchain.com' }}
+          LANGSMITH_WORKSPACE_ID: ${{ vars.LANGSMITH_WORKSPACE_ID }}
+          PUBLISH: ${{ inputs.share || (github.event_name == 'push' && contains(github.event.head_commit.message, '[share-demo]')) }}
+        run: |
+          if [ -z "$GOOGLE_API_KEY" ] || [ -z "$LANGSMITH_API_KEY" ]; then
+            echo "::error::Both repository secrets are required."
+            exit 1
+          fi
+          args=()
+          if [ "$PUBLISH" = "true" ]; then args+=(--share); fi
+          if [ -z "$LANGSMITH_WORKSPACE_ID" ]; then unset LANGSMITH_WORKSPACE_ID; fi
+          docker compose exec -T -e DESK_MODE=live -e LANGSMITH_TRACING=true \
+            -e GOOGLE_API_KEY -e LANGSMITH_API_KEY -e GEMINI_MODEL -e LANGSMITH_ENDPOINT \
+            -e LANGSMITH_WORKSPACE_ID web python -m scripts.traces "${args[@]}"
+      - if: always()
+        run: docker compose down -v

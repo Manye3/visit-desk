@@ -178,7 +178,9 @@ class Workflow:
     def detail(self, state):
         text = state["event"]["value"]
         try:
-            if self.model and not any(flags(text)):
+            # A known FAQ can go directly to the evidence check. This avoids
+            # a redundant extraction call and preserves the current stage.
+            if self.model and not any(flags(text)) and not retrieve(text):
                 parsed = self.model.extract(text)
             else:
                 parsed = local_extract(text)

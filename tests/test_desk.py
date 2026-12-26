@@ -266,3 +266,28 @@ def test_model_missing_a_new_time_cannot_reuse_the_old_one(desk):
     desk.workflow.model = MissedTime()
     result = send(desk, "V01", "Near City Park, 4 to 6 pm")
     assert result["status"] == "clarify" and "slot" not in result["details"]
+
+
+@pytest.mark.parametrize("supported,source,accepted", [
+    (True, "P01", True), (True, "P02", False), (False, "P01", False),
+])
+def test_grounded_price_uses_only_a_verified_entry(desk, supported, source, accepted):
+    from types import SimpleNamespace
+    from app.language import FAQ, Gemini
+
+    class EvidencePrompt:
+        def invoke(self, payload):
+            assert payload["source"] == "P01" and payload["answer"] == FAQ[0]["en"]
+            return SimpleNamespace(supported=supported, source=source)
+
+    model = Gemini.__new__(Gemini)
+    model.answer_prompt = EvidencePrompt()
+    desk.workflow.model = model
+    send(desk, "V01", "1", "key")
+    answer = send(desk, "V01", "What is the inspection fee?")
+    assert answer["handoff"] is not accepted
+    if accepted:
+        assert answer["source"] == "P01" and answer["reply"] == FAQ[0]["en"]
+        assert answer["stage"] == "details"
+    else:
+        assert "299" not in answer["reply"]

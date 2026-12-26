@@ -2,7 +2,9 @@
 
 Visit Desk helps a dispatcher confirm home appliance repairs in Hindi and English, recover cancelled slots and keep unresolved calls out of the technician schedule. Try the text simulator with ten visits, three technicians and four waiting customers. It uses fictional data and never dials a phone.
 
-[Dispatch flow](docs/flow.md) · [Integration design](docs/integration.pdf) · [Scenario results](docs/results.md) · [Sample data](examples/training.jsonl)
+[Three-minute demo](https://github.com/Manye3/visit-desk/raw/refs/heads/main/docs/VisitDesk_Demo.mp4) · [Dispatch flow](docs/flow.md) · [Integration design](docs/integration.pdf) · [Scenario results](docs/results.md) · [Sample data](examples/training.jsonl)
+
+The captioned demo starts with the local simulator. At **2:02** it switches to a [separate connected run](https://github.com/Manye3/visit-desk/actions/runs/51991851395) with the same sample cases before dispatcher intervention. The PostgreSQL schedule appears at **2:14** and the MongoDB document and handoff query at **2:30**.
 
 A reservation stays occupied until a cancellation or a successful move. Only **confirmed** visits are ready for dispatch.
 
@@ -57,7 +59,7 @@ The [flow diagram](docs/flow.md) shows the graph and the [one-page integration d
 - **MongoDB** stores one document per turn with transcript input, reply, extracted fields when available, decision, reason and handoff status. The event ID is its document key. SQL retains the input and decision so a failed projection can be replayed. Unsent rows are retried at startup, after a new event or from the footer. Replaying them never books a second appointment.
 - **Concurrency** uses a short lock on the run during writes. External model calls happen before that lock. Inside the transaction the service rechecks event identity, visit version and capacity. A retry with the same event ID returns the original outcome. Conflicting reuse returns 409. Different simulated days can write independently in PostgreSQL.
 - **Handoff** uses a persisted review stage. Each event is a new graph invocation. The same visit thread continues on a dispatcher action, even after restart. A person can resolve one case while other calls proceed.
-- **Retrieval** matches bilingual aliases in [the FAQ and price list](app/faq.json). Live mode passes a single matching source to LangChain and requires the exact supported answer and ID. Ambiguous or unsupported questions go to review. This trades paraphrase coverage for predictable claims. A visit fee cannot substitute for a repair estimate.
+- **Retrieval** matches bilingual aliases in [the FAQ and price list](app/faq.json). Live mode sends the retrieved row and question to Gemini through LangChain. The model must confirm coverage and return the matching source ID. The agent then quotes the stored answer verbatim. Ambiguous or unsupported questions go to review. A visit fee cannot substitute for a repair estimate.
 - **Failure policy** keeps a hold on no answer, uncertain availability, an unavailable slot or invalid model output. One invalid key gets a retry. Repeated uncertainty leads to review. Hazard and opt-out flags are independent. The waiting list uses insertion order for eligible customers and pre-scripted acceptance or decline.
 
 ## Tests and evidence

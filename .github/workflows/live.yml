@@ -7,14 +7,11 @@ on:
         description: Make the two synthetic traces viewable by link
         required: true
         default: false
-  push:
-    branches: [main]
-    paths: ['.github/workflows/live.yml', 'scripts/traces.py']
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[share-demo]'))
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -30,7 +27,7 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}
           LANGSMITH_ENDPOINT: ${{ vars.LANGSMITH_ENDPOINT || 'https://aws.api.smith.langchain.com' }}
           LANGSMITH_WORKSPACE_ID: ${{ vars.LANGSMITH_WORKSPACE_ID }}
-          PUBLISH: ${{ inputs.share || (github.event_name == 'push' && contains(github.event.head_commit.message, '[share-demo]')) }}
+          PUBLISH: ${{ inputs.share }}
         run: |
           if [ -z "$GOOGLE_API_KEY" ] || [ -z "$LANGSMITH_API_KEY" ]; then
             echo "::error::Both repository secrets are required."

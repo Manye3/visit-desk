@@ -1,8 +1,10 @@
 # Visit Desk
 
-Visit Desk helps a dispatcher confirm home appliance repairs in Hindi and English, recover cancelled slots and keep unresolved calls out of the technician schedule. Try the text simulator with ten visits, three technicians and four waiting customers. It uses fictional data and never dials a phone.
+Visit Desk helps a dispatcher confirm home appliance repairs in Hindi and English, recover cancelled slots and keep unresolved visits off the dispatch list. Try the text simulator with ten visits, three technicians and four waiting customers. It uses fictional data and never dials a phone.
 
 [Three-minute demo](https://github.com/Manye3/visit-desk/raw/refs/heads/main/docs/VisitDesk_Demo.mp4) · [Dispatch flow](docs/flow.md) · [Integration design](docs/integration.pdf) · [Scenario results](docs/results.md) · [Sample data](examples/training.jsonl)
+
+[Hindi confirmation](https://aws.smith.langchain.com/public/864a7b71-6855-4df9-84fc-287a7db7dc98/r) · [Simulated timeout](https://aws.smith.langchain.com/public/ca285792-6e22-4982-9e2c-0b7cd02596e4/r) · [Live verification](https://github.com/Manye3/visit-desk/actions/runs/51994182673)
 
 The captioned demo starts with the local simulator. At **2:02** it switches to a [separate connected run](https://github.com/Manye3/visit-desk/actions/runs/51991851395) with the same sample cases before dispatcher intervention. The PostgreSQL schedule appears at **2:14** and the MongoDB document and handoff query at **2:30**.
 
@@ -90,7 +92,7 @@ This repository's workflow uses the AWS US host `https://aws.api.smith.langchain
 
 In live mode with tracing enabled, run `docker compose exec -T web python -m scripts.traces`. It creates a fresh mock day, verifies a Hindi confirmation using Gemini, checks the English inspection fee against P01 and deliberately injects a provider timeout. The failure must reach LangSmith while the booking service keeps the original reservation for human review. Each graph run uses the event UUID for correlation.
 
-The command keeps traces private by default. Add `--share` to make just the confirmation and timeout traces viewable by link. The Connected demo workflow provides the same choice on manual runs of main. It requires the two repository secrets `GOOGLE_API_KEY` and `LANGSMITH_API_KEY`. An explicit `[share-demo]` marker on a main-branch update to the demo workflow or its script also requests these two public links. Use only synthetic inputs. An optional `GEMINI_MODEL` variable selects a different supported model.
+The command keeps traces private by default. Add `--share` to make just the confirmation and timeout traces viewable by link. The Connected demo workflow provides the same choice on manual runs of main. It requires the two repository secrets `GOOGLE_API_KEY` and `LANGSMITH_API_KEY`. Use only synthetic inputs. An optional `GEMINI_MODEL` variable selects a different supported model.
 
 ## Boundaries
 

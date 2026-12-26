@@ -240,3 +240,29 @@ def test_malformed_model_output_is_held(desk):
     desk.workflow.model = Broken()
     assert script(desk, "V01")["status"] == "review"
     assert visit(desk, "V01")["window"] == "09"
+
+
+@pytest.mark.parametrize("correction", ["tomorrow evening instead", "at 15:30", "शाम को"])
+def test_time_correction_clears_stale_preference(desk, correction):
+    send(desk, "V01", "1", "key")
+    first = send(desk, "V01", "Water leak, 9 to 11 am")
+    assert first["details"]["slot"] == "09" and first["status"] == "clarify"
+    changed = send(desk, "V01", "Near City Park, " + correction)
+    assert changed["status"] == "clarify" and "slot" not in changed["details"]
+    assert visit(desk, "V01")["window"] == "09"
+    assert send(desk, "V01", "4 to 6 pm")["status"] == "confirmed"
+    assert visit(desk, "V01")["window"] == "16"
+
+
+def test_model_missing_a_new_time_cannot_reuse_the_old_one(desk):
+    from app.domain import Details
+
+    class MissedTime:
+        def extract(self, _):
+            return Details(intent="details", landmark="Near City Park")
+
+    send(desk, "V01", "1", "key")
+    send(desk, "V01", "Water leak, 9 to 11 am")
+    desk.workflow.model = MissedTime()
+    result = send(desk, "V01", "Near City Park, 4 to 6 pm")
+    assert result["status"] == "clarify" and "slot" not in result["details"]

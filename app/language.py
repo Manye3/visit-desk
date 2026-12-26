@@ -91,9 +91,15 @@ def guard(text, parsed):
     parsed.opt_out |= stop
     parsed.urgent |= urgent
     explicit = parse_slot(text)
-    if parsed.slot and parsed.slot != explicit:
+    # A missed new time is as unsafe as an invented one. Either could silently
+    # reuse a slot saved on an earlier turn when only a landmark was missing.
+    if parsed.slot != explicit:
         parsed.ambiguous_time = True
-    if not explicit and matches(r"\d+\s*(?:am|pm|बजे|to|से|[-–])",text):
+    if not explicit and matches(
+        r"\d+\s*(?:am|pm|बजे|to|से|[-–]|:\d\d)|\b(?:morning|afternoon|evening|tonight|"
+        r"earlier|later|instead|noon|midnight|today|yesterday|after|before|at \d+)\b|"
+        r"सुबह|दोपहर|शाम|रात|बाद में|की जगह", text
+    ):
         parsed.ambiguous_time = True
     if matches(r"maybe|sometime|after lunch|शायद|around|possibly|another day|next week|परसों|day after",text):
         parsed.ambiguous_time = True

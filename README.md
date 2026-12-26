@@ -13,7 +13,7 @@ A reservation stays occupied until a cancellation or a successful move. Only **c
 Use Docker Compose v2 with Linux containers. From the repository root, create a local `.env` from `.env.example`. In PowerShell use `Copy-Item .env.example .env` on a fresh checkout.
 
 1. Set `DESK_MODE=live`, `GEMINI_MODEL` to a Gemini model available to your account with structured output, and `GOOGLE_API_KEY` to the corresponding key.
-2. For the trace demonstration, set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and a project name. Use synthetic replies only. Leave tracing disabled for local work.
+2. For the trace demonstration, set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and a project name. Set `LANGSMITH_ENDPOINT` to match your workspace, for example `https://apac.api.smith.langchain.com` for APAC or `https://eu.api.smith.langchain.com` for the EU. The demo needs both read and write access. A tracing-only key cannot verify or share runs. Use synthetic replies only. Leave tracing disabled for local work.
 3. Run the commands below. Docker supplies the database URLs inside the network.
 
 ```sh
@@ -85,6 +85,8 @@ Get-Content docs/review.js -Raw | docker compose exec -T mongo mongosh repair_de
 [PostgreSQL query](docs/schedule.sql) lists the latest day by technician and hour. [MongoDB query](docs/review.js) prints a saved document and historical handoffs from the most recently active run. Refresh pending sync before comparing results. A resolved case stays in the historical log.
 
 ### LangSmith demonstration
+
+This repository's workflow uses the AWS US host `https://aws.api.smith.langchain.com`. If you use a different region, set the repository variable `LANGSMITH_ENDPOINT` to your workspace's API host. Local Compose reads the endpoint from `.env`.
 
 In live mode with tracing enabled, run `docker compose exec -T web python -m scripts.traces`. It creates a fresh mock day, verifies a Hindi confirmation using Gemini, checks the English inspection fee against P01 and deliberately injects a provider timeout. The failure must reach LangSmith while the booking service keeps the original reservation for human review. Each graph run uses the event UUID for correlation.
 

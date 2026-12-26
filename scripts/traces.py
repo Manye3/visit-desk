@@ -1,6 +1,7 @@
 """Verify two synthetic turns in LangSmith. Sharing is an explicit opt-in."""
 import argparse
 import os
+import re
 import time
 from uuid import uuid4
 
@@ -82,13 +83,17 @@ def main(share):
     from langchain_core.tracers.langchain import wait_for_all_tracers
     from langsmith import Client
 
-    client = Client()
+    endpoint = os.getenv("LANGSMITH_ENDPOINT", "").rstrip("/")
+    web_url = endpoint.replace("api.smith.langchain.com", "smith.langchain.com")
+    client = Client(web_url=web_url or None)
     # Check the workspace before consuming model quota. Never print project data.
     try:
         next(iter(client.list_projects(limit=1)), None)
     except Exception as exc:
-        raise SystemExit(f"LangSmith access failed ({type(exc).__name__}). "
-                         "Check the endpoint, workspace and token permissions.") from None
+        status = re.search(r"\b(?:400|401|403|404|429|5\d\d)\b", str(exc))
+        detail = "HTTP " + status[0] if status else type(exc).__name__
+        raise SystemExit(f"LangSmith access failed ({detail}). "
+                         "Check the region, workspace and access permissions.") from None
     print("LangSmith workspace accessible.")
     desk = configured_desk()
     try:

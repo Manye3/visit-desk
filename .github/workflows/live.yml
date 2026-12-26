@@ -28,7 +28,7 @@ jobs:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}
-          LANGSMITH_ENDPOINT: ${{ vars.LANGSMITH_ENDPOINT || 'https://api.smith.langchain.com' }}
+          LANGSMITH_ENDPOINT: ${{ vars.LANGSMITH_ENDPOINT || 'https://aws.api.smith.langchain.com' }}
           LANGSMITH_WORKSPACE_ID: ${{ vars.LANGSMITH_WORKSPACE_ID }}
           PUBLISH: ${{ inputs.share || (github.event_name == 'push' && contains(github.event.head_commit.message, '[share-demo]')) }}
         run: |
@@ -37,6 +37,10 @@ jobs:
             exit 1
           fi
           args=()
+          case "$LANGSMITH_ENDPOINT" in
+            https://api.smith.langchain.com|https://apac.api.smith.langchain.com|https://eu.api.smith.langchain.com|https://aws.api.smith.langchain.com|https://azure.api.smith.langchain.com) ;;
+            *) echo "::error::Use an official LangSmith Cloud endpoint." ; exit 1 ;;
+          esac
           if [ "$PUBLISH" = "true" ]; then args+=(--share); fi
           if [ -z "$LANGSMITH_WORKSPACE_ID" ]; then unset LANGSMITH_WORKSPACE_ID; fi
           docker compose exec -T -e DESK_MODE=live -e LANGSMITH_TRACING=true \
